@@ -1,0 +1,74 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Kubernetes Deployment — Handwritten Digit Recognition API
+# ─────────────────────────────────────────────────────────────────────────────
+# Apply: kubectl apply -f kubernetes/deployment.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: digit-recognizer
+  namespace: default
+  labels:
+    app: digit-recognizer
+    version: "1.0.0"
+    component: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: digit-recognizer
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: digit-recognizer
+        version: "1.0.0"
+    spec:
+      containers:
+        - name: digit-recognizer
+          image: digit-recognizer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: TF_CPP_MIN_LOG_LEVEL
+              value: "2"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: models-volume
+              mountPath: /app/models
+      volumes:
+        - name: models-volume
+          emptyDir: {}
+      restartPolicy: Always

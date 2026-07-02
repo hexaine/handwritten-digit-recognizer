@@ -1,0 +1,22 @@
+# Core ML
+tensorflow==2.15.0
+numpy==1.26.4
+scikit-learn==1.4.2
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# MLflow
+mlflow==2.12.2
+
+# FastAPI + server
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9
+
+# Image processing
+opencv-python-headless==4.9.0.80
+Pillow==10.3.0
+
+# Utilities
+pydantic==2.7.1
+requests==2.31.0

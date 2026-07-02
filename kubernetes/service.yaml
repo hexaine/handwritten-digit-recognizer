@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Kubernetes Service — Handwritten Digit Recognition API
+# ─────────────────────────────────────────────────────────────────────────────
+# Apply:   kubectl apply -f kubernetes/service.yaml
+# Access:  minikube service digit-recognizer-service --url
+# ─────────────────────────────────────────────────────────────────────────────
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: digit-recognizer-service
+  namespace: default
+  labels:
+    app: digit-recognizer
+    component: api
+spec:
+  type: NodePort
+  selector:
+    app: digit-recognizer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80           # External port (cluster-facing)
+      targetPort: 8000   # Container port
+      nodePort: 30080    # External node port (30000–32767)
